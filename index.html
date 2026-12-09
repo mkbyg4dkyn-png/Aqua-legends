@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#061b32">
+<title>AQUA LEGEND</title>
+<style>
+:root{--cyan:#35d9ff;--navy:#061b32;--panel:rgba(5,19,37,.88);--white:#f5fbff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061b32;color:var(--white);font-family:Arial,Helvetica,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block}
+#menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:linear-gradient(120deg,rgba(3,14,31,.96),rgba(3,42,68,.82)),radial-gradient(circle at 75% 25%,#087c9c,transparent 40%)}
+.menu-card{width:min(92vw,560px);padding:30px;border:1px solid rgba(91,222,255,.35);border-radius:24px;background:linear-gradient(145deg,rgba(6,29,54,.96),rgba(4,13,29,.96));box-shadow:0 24px 80px #0009}
+.eyebrow{letter-spacing:4px;color:var(--cyan);font-size:11px;font-weight:800}.brand{font-size:clamp(42px,10vw,76px);font-weight:1000;line-height:.92;letter-spacing:-3px;margin:12px 0}.brand span{color:var(--cyan)}.subtitle{color:#b8d4e6;line-height:1.5;margin-bottom:25px}
+button{border:0;color:white;font-weight:900;letter-spacing:1px;cursor:pointer}
+.primary{width:100%;padding:17px;border-radius:12px;background:linear-gradient(90deg,#00a8d6,#1769e8);font-size:16px;box-shadow:0 8px 24px #008cc455}
+.secondary{width:100%;padding:14px;margin-top:10px;border-radius:12px;background:#173753;font-size:13px}
+.smallprint{font-size:11px;color:#8daabd;margin-top:18px;line-height:1.5}
+#hud{display:none;position:fixed;inset:0;z-index:3;pointer-events:none}
+.scorebar{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 18px;border:1px solid #ffffff35;border-radius:13px;background:rgba(3,15,31,.88);box-shadow:0 8px 30px #0006;white-space:nowrap}
+.team{font-size:12px;font-weight:900;letter-spacing:1px}.blue{color:#62cfff}.red{color:#ff7e83}.score{font-size:25px;font-weight:1000}.clock{font-size:11px;color:#c8e3f2;text-align:center;min-width:48px}
+#status{position:absolute;top:78px;left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:1.4px;font-weight:900;color:#e9faff;text-shadow:0 2px 8px #000;white-space:nowrap}
+#joystick{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(25px,env(safe-area-inset-bottom));width:132px;height:132px;border:2px solid #c9f4ff66;border-radius:50%;background:#03172c66;pointer-events:auto;touch-action:none;box-shadow:inset 0 0 30px #4ddcff22}
+#stick{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:linear-gradient(145deg,#d9faff,#3cb9e9);border:2px solid white;box-shadow:0 5px 18px #0008}
+.actions{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,68px);gap:10px;pointer-events:auto}
+.action{height:58px;border-radius:50%;background:linear-gradient(145deg,#153c60,#071d37);border:1px solid #8eeaff88;font-size:10px;box-shadow:0 5px 15px #0008;touch-action:manipulation}
+.action.shoot{background:linear-gradient(145deg,#ed7a31,#a93420)}.action.pass{background:linear-gradient(145deg,#12a8cf,#075c9d)}
+#exit{position:absolute;top:80px;right:14px;pointer-events:auto;border-radius:9px;background:#06182dcc;padding:9px 12px;font-size:10px}
+#toast{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:clamp(22px,6vw,42px);font-weight:1000;text-shadow:0 4px 18px #000;opacity:0;transition:opacity .2s;text-align:center}
+@media(max-width:520px){.menu-card{padding:23px}.scorebar{gap:9px;padding:8px 12px}.team{font-size:10px}.score{font-size:21px}#status{top:69px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="menu">
+ <div class="menu-card">
+  <div class="eyebrow">THE ULTIMATE WATER POLO EXPERIENCE</div>
+  <div class="brand">AQUA <span>LEGEND</span></div>
+  <div class="subtitle">Take control of the pool. Build attacks, find your teammate and fire past the goalkeeper.</div>
+  <button class="primary" id="kickoff">KICK OFF</button>
+  <button class="secondary" id="practice">PRACTICE MODE</button>
+  <div class="smallprint">7 vs 7 • SIDE-ON BROADCAST CAMERA • TOUCH JOYSTICK<br>Offline prototype. Online rooms are not connected yet.</div>
+ </div>
+</div>
+<div id="hud">
+ <div class="scorebar"><div class="team blue">AZURE</div><div class="score" id="blueScore">0</div><div class="clock"><div id="clock">03:00</div><div>PERIOD 1</div></div><div class="score" id="redScore">0</div><div class="team red">CORAL</div></div>
+ <div id="status">AZURE POSSESSION</div>
+ <div id="joystick"><div id="stick"></div></div>
+ <div class="actions">
+  <button class="action pass" id="pass">PASS</button><button class="action shoot" id="shoot">SHOOT</button>
+  <button class="action" id="sprint">SPRINT</button><button class="action" id="tackle">TACKLE</button>
+ </div>
+ <button id="exit">EXIT MATCH</button>
+ <div id="toast"></div>
+</div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
